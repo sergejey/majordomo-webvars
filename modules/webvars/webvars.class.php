@@ -223,12 +223,12 @@ function usual(&$out) {
   
 	$total=count($pings);
 	for($i=0;$i<$total;$i++) {
-		$host=$pings[$i];
+ 	$host=$pings[$i] ?? null;
+	if (!is_array($host) || empty($host['HOSTNAME'])) continue;	
 		if (!$force) {
 			echo date('H:i:s')." Checking webvar: ".processTitle($host['HOSTNAME'])."\n";
 		}
-		if (!$host['HOSTNAME']) continue;
-
+		
 		$online_interval=$host['ONLINE_INTERVAL'];
 		if (!$online_interval) $online_interval=60;
 		
