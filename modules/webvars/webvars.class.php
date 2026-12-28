@@ -28,6 +28,42 @@ function __construct() {
   $this->checkInstalled();
 }
 /**
+* Load the module dictionary on demand for API/cron contexts.
+*
+* @access private
+*/
+private function loadLanguage() {
+  static $loaded = false;
+  if ($loaded) {
+   return;
+  }
+  $loaded = true;
+  if (!defined('ROOT')) {
+   return;
+  }
+  $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+  if ($lang == 'ua') {
+   $lang = 'uk';
+  }
+  $prefix = ROOT . 'languages/' . $this->name . '_';
+  if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+   include_once($prefix . $lang . '.php');
+  }
+  if (file_exists($prefix . 'default.php')) {
+   include_once($prefix . 'default.php');
+  }
+}
+/**
+* Localized module text with English fallback.
+*
+* @access public
+*/
+function t($key, $default = '') {
+  $this->loadLanguage();
+  $name = 'LANG_' . $key;
+  return defined($name) ? constant($name) : $default;
+}
+/**
 * saveParams
 *
 * Saving module parameters
@@ -225,7 +261,7 @@ function usual(&$out) {
 	for($i=0;$i<$total;$i++) {
 		$host=$pings[$i];
 		if (!$force) {
-			echo date('H:i:s')." Checking webvar: ".processTitle($host['HOSTNAME'])."\n";
+			echo date('H:i:s').' '.sprintf($this->t('WEBVARS_LOG_CHECKING', 'Checking webvar: %s'), processTitle($host['HOSTNAME']))."\n";
 		}
 		if (!$host['HOSTNAME']) continue;
 
@@ -333,12 +369,14 @@ function usual(&$out) {
 				   $code=$run_code;
 				   $success=eval($code);
 				   if ($success===false) {
-					DebMes("Error in webvar code: ".$code);
-					registerError('webvars', "Error in webvar code: ".$code);
+					$error_message = sprintf($this->t('WEBVARS_LOG_CODE_ERROR', 'Error in webvar code: %s'), $code);
+					DebMes($error_message);
+					registerError('webvars', $error_message);
 				   }
 				  } catch(Exception $e){
-				   DebMes('Error: exception '.get_class($e).', '.$e->getMessage().'.');
-				   registerError('webvars', get_class($e).', '.$e->getMessage());
+				   $error_message = sprintf($this->t('WEBVARS_LOG_EXCEPTION', 'Error: exception %s, %s.'), get_class($e), $e->getMessage());
+				   DebMes($error_message);
+				   registerError('webvars', $error_message);
 				  }
 
 			}
