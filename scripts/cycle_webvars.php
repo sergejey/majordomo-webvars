@@ -19,7 +19,7 @@ $webvars = new webvars();
 
 $checked_time = 0;
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . ' ' . sprintf($webvars->t('WEBVARS_LOG_RUNNING', 'running %s'), basename(__FILE__)) . PHP_EOL;
 
 while (1)
 {
@@ -40,4 +40,4 @@ while (1)
    sleep(1);
 }
 
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($webvars->t('WEBVARS_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));
